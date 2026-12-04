@@ -18,8 +18,11 @@ próprio sistema (o mesmo do Safari), então pesa ~3 MB, não depende do Chrome 
 
 ## Instalar
 
-Baixe o `.dmg` em [Releases](https://github.com/bashcodesdev/youtube-lite/releases), abra e arraste o
-**YouTube Lite** para **Aplicativos**.
+**[⬇ Baixar YouTube Lite para macOS](https://github.com/bashcodesdev/youtube-lite/releases/latest/download/YouTube-Lite.dmg)**
+(Apple Silicon: M1 ou mais novo; macOS 12 ou mais novo)
+
+Abra o `.dmg` e arraste o **YouTube Lite** para **Aplicativos**. Versões anteriores ficam em
+[Releases](https://github.com/bashcodesdev/youtube-lite/releases).
 
 O app ainda não é notarizado pela Apple. Na primeira vez, se o macOS disser que não pode verificar o app:
 **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**. Ou, no Terminal:
@@ -32,8 +35,7 @@ xattr -cr "/Applications/YouTube Lite.app"
 
 Entre de qualquer um destes jeitos, com um vídeo aberto:
 
-- o botão <img src="https://api.iconify.design/lucide/picture-in-picture-2.svg" width="16" alt=""> ao lado
-  do **Salvar**, embaixo do vídeo;
+- o botão de player flutuante ao lado do **Salvar**, embaixo do vídeo;
 - **⌘⇧P**;
 - menu **Navegar → Mini player**.
 

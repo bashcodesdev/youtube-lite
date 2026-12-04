@@ -87,24 +87,29 @@
     #ytlite-ov button.yl-big svg { width: 20px; height: 20px; }
     #ytlite-ov.yl-live .yl-prog, #ytlite-ov.yl-live .yl-time { visibility: hidden !important; }
 
-    /* Botão ao lado do "Salvar", embaixo do vídeo, no jeito dos botões do YouTube. */
+    /* Botão ao lado do "Salvar": usa as classes de botão do próprio YouTube (fundo, cor,
+       tamanho); aqui só o que elas não cobrem sem os elementos internos dele. */
     #ytlite-pip-btn {
-      all: unset; box-sizing: border-box; position: relative; flex: none;
-      width: 36px; height: 36px; margin-left: 8px; border-radius: 18px;
-      display: inline-grid; place-items: center; cursor: pointer;
-      color: var(--yt-spec-text-primary, #0f0f0f);
-      background: var(--yt-spec-badge-chip-background, rgba(0,0,0,.05));
+      position: relative; margin-left: 8px; flex: none; overflow: visible; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 !important; border: none; cursor: pointer; font: inherit;
     }
-    #ytlite-pip-btn:hover { background: var(--yt-spec-button-chip-background-hover, rgba(0,0,0,.1)); }
-    #ytlite-pip-btn svg { width: 22px; height: 22px; }
+    #ytlite-pip-btn::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: currentColor; opacity: 0; transition: opacity .1s; pointer-events: none;
+    }
+    #ytlite-pip-btn:hover::before { opacity: .1; }
+    #ytlite-pip-btn:active::before { opacity: .2; }
+    #ytlite-pip-btn .yt-spec-button-shape-next__icon { width: 24px; height: 24px; }
+    #ytlite-pip-btn svg { display: block; width: 24px; height: 24px; fill: currentColor; }
     #ytlite-pip-btn::after {
-      content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%;
-      transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-      padding: 8px 10px; border-radius: 4px; background: rgba(97,97,97,.92); color: #fff;
-      font: 500 12px/1 Roboto, -apple-system, sans-serif; opacity: 0; transition: opacity .1s;
+      content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0;
+      white-space: nowrap; pointer-events: none;
+      padding: 8px; border-radius: 4px; background: rgba(97,97,97,.92); color: #fff;
+      font: 400 12px/1.2 Roboto, Arial, sans-serif; opacity: 0; transition: opacity .1s;
       z-index: 2300;
     }
-    #ytlite-pip-btn:hover::after { opacity: 1; transition-delay: .35s; }
+    #ytlite-pip-btn:hover::after { opacity: 1; transition-delay: .4s; }
 
     #ytlite-toast {
       position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 2147483647;
@@ -146,11 +151,17 @@
     pause: () => icon([['M7 5h3v14H7z', true], ['M14 5h3v14h-3z', true]]),
     prev: () => icon([['M18 19 8 12l10-7z', true], ['M5 5v14']]),
     next: () => icon([['M6 5l10 7-10 7z', true], ['M19 5v14']]),
-    // Uma tela com uma tela menor no canto: o player flutuante.
-    pip: () => icon([
-      ['M21 10V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4'],
-      ['M14 13h6a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z', true],
-    ]),
+    // "picture_in_picture_alt" do Material Icons (Apache 2.0): mesma família e peso dos
+    // ícones do YouTube, cheio em vez de traçado.
+    pip: () => {
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', 'M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z');
+      svg.appendChild(p);
+      return svg;
+    },
   };
 
   const el = (tag, cls, parent) => {
@@ -351,12 +362,27 @@
 
   // ---------- Botão ao lado do "Salvar" ----------
 
-  const TIP = 'Modo player flutuante (PiP) · ⌘⇧P';
+  const TIP = 'Modo player flutuante (PiP)  ⌘⇧P';
 
   // A barra de ações embaixo do vídeo: curtir, compartilhar, ..., Salvar, "⋯".
   const actionsMenu = () =>
     document.querySelector('ytd-watch-metadata #actions ytd-menu-renderer') ||
     document.querySelector('#above-the-fold #actions ytd-menu-renderer');
+
+  // Mesmo visual do botão "⋯" vizinho, lido dele a cada vez: acompanha o tema claro ou
+  // escuro e as mudanças de visual do YouTube.
+  const matchLook = (btn, model) => {
+    if (!model) return;
+    if (btn.className !== model.className) btn.className = model.className;
+    const c = getComputedStyle(model);
+    const look = {
+      width: c.width, height: c.height, 'border-radius': c.borderRadius,
+      'background-color': c.backgroundColor, color: c.color,
+    };
+    for (const [k, v] of Object.entries(look)) {
+      if (btn.style.getPropertyValue(k) !== v) btn.style.setProperty(k, v);
+    }
+  };
 
   const placeButton = () => {
     if (!location.pathname.startsWith('/watch') && !location.pathname.startsWith('/live')) return;
@@ -369,12 +395,16 @@
       btn.id = 'ytlite-pip-btn';
       btn.setAttribute('aria-label', TIP);
       btn.dataset.tip = TIP;
-      btn.appendChild(ICONS.pip());
+      const holder = document.createElement('div');
+      holder.className = 'yt-spec-button-shape-next__icon';
+      holder.appendChild(ICONS.pip());
+      btn.appendChild(holder);
       btn.addEventListener('click', (e) => { e.stopPropagation(); requestMini(); });
     }
     // Logo antes do "⋯": à direita do último botão da fila, que é o "Salvar". Fica fora
     // das filas que o próprio YouTube monta, para não brigar com elas.
     const more = menu.querySelector(':scope > #button-shape, :scope > yt-button-shape');
+    matchLook(btn, more && more.querySelector('button'));
     if (more) {
       if (more.previousElementSibling !== btn) more.before(btn);
     } else if (btn.parentElement !== menu) {
