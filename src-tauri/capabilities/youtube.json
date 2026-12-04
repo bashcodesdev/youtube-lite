@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "youtube",
+  "description": "O mini player: só os comandos de entrar, sair e arrastar, para a página do YouTube.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://www.youtube.com", "https://www.youtube.com/*", "https://youtube.com/*"]
+  },
+  "permissions": ["allow-mini-enter", "allow-mini-exit", "allow-mini-drag"]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mini-enter"
+description = "Enables the mini_enter command without any pre-configured scope."
+commands.allow = ["mini_enter"]
+
+[[permission]]
+identifier = "deny-mini-enter"
+description = "Denies the mini_enter command without any pre-configured scope."
+commands.deny = ["mini_enter"]
